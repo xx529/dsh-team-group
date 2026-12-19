@@ -1,14 +1,14 @@
 # AGENTS.md · DSH 群聊插件（@local/dsh-group-chat）
 
-> 项目级 agent 指南。任何 agent 在本仓库动手前先读本文件；与 `docs/architecture/group-chat-architecture.md`（下称「架构」）冲突时，以架构 v1.7.5 为准，并同步修订本文件。
+> 项目级 agent 指南。任何 agent 在本仓库动手前先读本文件；与 `docs/architecture/group-chat-architecture.md`（下称「架构」）冲突时，以架构 v1.7.6 为准，并同步修订本文件。
 
 ## 1. 项目一句话
 
 DSH Web GUI 对话页的并列视图 **「群聊」** 插件：把 **Lead 主会话 + 全部 teammate 会话 + 全部 subagent 子会话** 聚合成一条群聊式时间线，支持 `@` 一个/多个成员的**多目标同发**（一条气泡 + 「已同时发送给 …」说明行），以及成员入群消息（M8）与任务卡消息（M9）。
 
-- 包名：`@local/dsh-group-chat`，版本 `0.1.0`
+- 包名：`@local/dsh-group-chat`，版本 `0.1.4`
 - 视图：`conversation.view`，`id=group-chat`，`order=5`（紧邻「对话」）
-- 上游文档：PRD `docs/specs/group-chat-prd.md` v0.8.1（F1–F35 / SC1–SC53）；架构 `docs/architecture/group-chat-architecture.md` v1.7.5；UX `docs/ux/group-chat-ux.md` v4.2；原型 `docs/ux/prototype.md`（Figma `team-group` P1–P13，v4.2 PNG 已重导）
+- 上游文档：PRD `docs/specs/group-chat-prd.md` v0.8.1（F1–F35 / SC1–SC53）；架构 `docs/architecture/group-chat-architecture.md` v1.7.6；UX `docs/ux/group-chat-ux.md` v4.2；原型 `docs/ux/prototype.md`（Figma `team-group` P1–P13，v4.2 PNG 已重导）
 
 ## 2. 目录结构
 
@@ -122,6 +122,13 @@ plugin_manager remove_bundle target=@local/dsh-group-chat
     - **兼容项不变**：`conversation.view`、`ISessions/binding/retain/SessionReference.ready`、`SessionEventWindow`、`prompt()`、`session/end-seed` 语义、locale `register`、`window.__ModuleLoader__` 协议、主题 token；`loadOlder` 新增可选 `{deferConsumption}` + `consumeOlder()`，插件无参调用兼容。
     - 证据：`docs/research/dsh-0.2.2-rc2-compat.md`、`tests/runs/2026-11-13-dsh-022rc2-compat.md`、`test/core/rc2-subagent-catalog.test.js`、`test/client/locale.test.mjs`。
 
+14. **v1.7.6 关键契约（DSH 0.3.0-rc3 适配，违反即返工）**：
+    - **版本门禁**：`engines.dsh` 必须覆盖 0.3 线且保留 0.2 下界，当前为 `>=0.2.0-rc.2 <0.4.0`（rc3 的 `evaluatePluginCompatibility` 使用 `semver.satisfies(..., {includePrerelease:true})`，且声明了 `engines.dsh` 时忽略 DSH peer 范围）。
+    - **兼容声明**：`dsh.compatibility.dshReleases` 保留历史版本并包含 `0.3.0-rc.3: compatible`；`peerDependencies.react` 为 `^18.3.1 || ^19.3.1`（0.2.x 宿主 React 18.3 / 0.3.0-rc3 宿主 React 19.3，插件只用两版通用 hooks，无 ReactDOM/移除 API）。
+    - **布局兜底**：DSH 0.3.0-rc3 的 list slot 新增 `[data-slot-item]` 行根；`gcFitHostLayout()` 的祖先链补齐兜底必须保留（实机已确认其覆盖 `[data-slot-item]`，根容器满高、composer 在视口内）。
+    - **不改代码**：本轮仅元数据与版本号适配，未改 `src/**` 行为；`lib/client.js` 仅重建版本指纹（`0.1.4+c59927edca90`）。
+    - 证据：`docs/research/dsh-0.3.0-rc3-compat.md`、`tests/runs/2026-12-19-dsh-030rc3-compat.md`、统一隔离验证报告（2026-12-19，task_mxugp2okc95c96，8/8 PASS）。
+
 ## 5. 开发/变更流程
 
 1. **先文档后代码**：需求 → `docs/specs/group-chat-prd.md`（F/SC 编号只增不改）；架构/UX 变更 → `docs/architecture`、`docs/ux`；调研结论进 `docs/research`。
@@ -143,7 +150,7 @@ plugin_manager remove_bundle target=@local/dsh-group-chat
 | 单测 | `npm test` **336 pass / 0 fail**（core 192 / send 71 / client 73） | 命令输出 |
 | 验收用例 | `tests/design/test-plan.md` **181 条**；v0.8.1 真机验收：表格/成员条 1280/任务卡人物/展开态 **PASS（视觉）**，**仍缺 2 项交互截图**（任务卡「收起」、SC47 最终版回归——窗口 split/坐标漂移未取，由组件测试覆盖） | `tests/runs/2026-10-29-task-101.md`、`tests/artifacts/v42-*` |
 | 性能 | 1000 事件归一化 ≤50ms（本机 M1 中位数 ~1.5ms）；首屏 200 条 ≤250ms | `tests/runs/perf-01.log` |
-| DSH 适配 | DSH 版本升级后：两版内置包 asar 契约对比 + 隔离 profile 真机复验（tab/成员条/历史/任务卡/轨迹）；空 feed 或契约变化必须留证据 | `docs/research/dsh-0.2.2-compat.md`、`tests/runs/2026-11-08-dsh-022-compat.md`、`tests/artifacts/dsh022-*`；**rc2**：`docs/research/dsh-0.2.2-rc2-compat.md`、`tests/runs/2026-11-13-dsh-022rc2-compat.md`、`tests/artifacts/dsh022rc2-*` |
+| DSH 适配 | DSH 版本升级后：两版内置包 asar 契约对比 + 隔离 profile 真机复验（tab/成员条/历史/任务卡/轨迹）；空 feed 或契约变化必须留证据 | `docs/research/dsh-0.2.2-compat.md`、`tests/runs/2026-11-08-dsh-022-compat.md`、`tests/artifacts/dsh022-*`；**rc2**：`docs/research/dsh-0.2.2-rc2-compat.md`、`tests/runs/2026-11-13-dsh-022rc2-compat.md`、`tests/artifacts/dsh022rc2-*`；**0.3.0-rc3**：`docs/research/dsh-0.3.0-rc3-compat.md`、`tests/runs/2026-12-19-dsh-030rc3-compat.md`（隔离 profile 实机 PASS，2026-12-19） |
 | 真机走查 | tester 按 `tests/design/click-walk.md` 在 DSH Desktop 真实点击；不得以静态代码阅读代替 | `tests/runs/*.md`、`tests/interactions/click-walk-results.md` |
 | 视觉/原型 | 对比 `docs/ux/prototype/*.png`（2× 基线，1440×900）；结构/尺寸/令牌核对 | `tests/artifacts/`、`tests/runs/*.md` |
 | 裁定 | tester 给二值 PASS/FAIL，不接受「有条件通过」；HIGH/CRITICAL 即 FAIL | `tests/runs/` 最新记录 |
@@ -156,13 +163,13 @@ plugin_manager remove_bundle target=@local/dsh-group-chat
 
 | 项 | 当前值 |
 | --- | --- |
-| 插件版本 | `0.1.0` |
-| 最近验证 bundle | `sha256=be41db8b0f1df6843f1eff86c5a3aea1ff52f7116d01a33dd5411f38309aae55`（562,038 B，v1.7.5 DSH 0.2.2-rc.2 适配包；改动源码后会变，以 `node scripts/verify.mjs` 输出为准） |
-| build 指纹 | `0.1.0+c59927edca90`（v1.7.5 DSH 0.2.2-rc.2 适配包；失败 caption 与 `data-build` 会显示实际加载版本；重跑构建后以 `lib/client.js` 内 `data-build` 为准） |
+| 插件版本 | `0.1.4` |
+| 最近验证 bundle | `sha256=f12e23b06d5d73151641279c183c5996fe5ea7f0277e7926734b295e01f3b66c`（612,017 B，v1.7.6 DSH 0.3.0-rc3 适配包；已在 DSH 0.3.0-rc3 隔离 profile 实机验证通过（2026-12-19）；改动源码后会变，以 `node scripts/verify.mjs` 输出为准） |
+| build 指纹 | `0.1.4+c59927edca90`（v1.7.6 DSH 0.3.0-rc3 适配包；失败 caption 与 `data-build` 会显示实际加载版本；重跑构建后以 `lib/client.js` 内 `data-build` 为准） |
 | PRD | **v0.8.1**（F1–F35 / SC1–SC53；18 条反馈 + 5 条线上问题映射见 §1.6） |
-| 架构 | **v1.7.5**（含 DOM 契约、决策记录 v1.1–v1.7.5、成员条换行优先/全显修订、DSH 0.2.2 end-seed/窗口延迟适配、DSH 0.2.2-rc.2 成员目录 subagentCatalog 适配） |
+| 架构 | **v1.7.6**（含 DOM 契约、决策记录 v1.1–v1.7.6、成员条换行优先/全显修订、DSH 0.2.2 end-seed/窗口延迟适配、DSH 0.2.2-rc.2 成员目录 subagentCatalog 适配、DSH 0.3.0-rc3 元数据适配与隔离验证） |
 | UX | **v4.2**；原型 Figma `team-group` **P1–P13**（v4.2 PNG 已重导；含 13-task-cards / 14-agent-trajectory） |
-| 已安装验证 | 桌面 profile 已安装并可加载；**最终包 be41db8b…**（verify 34/34、**336 tests**、181 验收用例；视觉修复 + 冷启动修复 PASS；**DSH 0.2.2-rc.2 适配 PASS（真机隔离 profile，历史/成员条/任务卡/输入器）**；rc1 的 end-seed/窗口延迟修复继续有效；**v0.1.1：sent 气泡说明/复制行移除、头像可点开自研轨迹**） |
+| 已安装验证 | 桌面 profile 仍为旧验证包 be41db8b…（按计划未安装 0.1.4）；**0.1.4（f12e23b0…）已在 DSH 0.3.0-rc3 隔离 profile 实机验证 PASS（2026-12-19：群聊页签、React 19 + `[data-slot-item]` 包裹层满高、composer 在视口内、无错误）**；此前桌面验证：verify 34/34、**336 tests**、181 验收用例，视觉修复 + 冷启动修复 PASS，**DSH 0.2.2-rc.2 适配 PASS（真机隔离 profile，历史/成员条/任务卡/输入器）**；rc1 的 end-seed/窗口延迟修复继续有效；**v0.1.1：sent 气泡说明/复制行移除、头像可点开自研轨迹** |
 
 ## 8. 安全与边界
 
@@ -180,6 +187,6 @@ plugin_manager remove_bundle target=@local/dsh-group-chat
 | 产品需求与验收（F/SC） | `docs/specs/group-chat-prd.md` |
 | 技术架构、数据/发送/UI 契约、DOM 契约 | `docs/architecture/group-chat-architecture.md` |
 | 视觉/交互/文案/令牌 | `docs/ux/group-chat-ux.md` + `docs/ux/prototype.md` + `docs/ux/prototype/*.png` |
-| 事件/接口/字段取证 | `docs/research/*.md`（api-feasibility、event-model、member-card-fields、task-card-fields、spikes-v1、**dsh-0.2.2-compat**、**dsh-0.2.2-rc2-compat**） |
+| 事件/接口/字段取证 | `docs/research/*.md`（api-feasibility、event-model、member-card-fields、task-card-fields、spikes-v1、**dsh-0.2.2-compat**、**dsh-0.2.2-rc2-compat**、**dsh-0.3.0-rc3-compat**） |
 | 测试设计与走查 | `tests/design/test-plan.md`、`click-walk.md`、`prototype-review.md` |
 | 测试记录 | `tests/runs/*.md`（v0.8.1 验收 `2026-10-29-task-101.md`；v0.8 基线 `2026-10-29-task-89.md`）、`tests/interactions/*.md`、`tests/artifacts/` |

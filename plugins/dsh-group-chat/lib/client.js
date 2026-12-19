@@ -21,9 +21,9 @@ window.__ModuleLoader__.load({
 
     var __GC_BUILD = {
   "id": "@local/dsh-group-chat",
-  "version": "0.1.0",
+  "version": "0.1.4",
   "hash": "c59927edca90",
-  "build": "0.1.0+c59927edca90",
+  "build": "0.1.4+c59927edca90",
   "modules": [
     "src/adapters/client-session-source.js",
     "src/adapters/index.js",

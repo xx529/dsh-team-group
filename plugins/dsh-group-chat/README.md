@@ -110,7 +110,7 @@ UI 只消费架构 §4.1 的 `ChannelSnapshot` / `ChannelMessage` 字段，不�
 - 去重接线（F-07/F30）：模块级 `gcLocalBatches`（clientBatchId→requestIds/targets/text，TTL 5min、上限 50）经 `deps.localBatches` 交给 core 反查；send-batch 的 `deps.onBatch` 在 prompt 前登记、终态 `closed`；**权威消息到达后 UI 删除 `local:<batchId>`**（唯一能看到 echo 的层），只保留 1 条气泡
 - 发送失败诊断（**默认隐藏**，debug 开关打开才显示）：默认 caption 只显示用户可读文案「发送失败：{原因}，已保留原文」（partial：已送达 X/Y · 失败：@名字，重试只补失败项）；**仅当** `localStorage['group-chat:debug'] === '1'` 或 URL `?gc-debug=1` 时，才追加 `（code=… · message=… · stage=… · build=…）`（detail ≤200 字 + build 指纹）。诊断数据本身始终保留在不可见属性里：失败气泡 `data-send-debug` JSON（`reason/code/status/stage/build/message/detail?/failedTargets[]`）、视图根 `data-build=<version+hash>`（供 AX/DevTools/测试读取）。`deliveries=[]` 但有 `diagnostics[0]` 时按诊断展示（stage/code/message 优先）。
   - 打开方式：控制台 `localStorage.setItem('group-chat:debug','1')` 后重开窗口（或直接在 GUI URL 加 `?gc-debug=1`）；关闭：`localStorage.removeItem('group-chat:debug')`。
-  - build 指纹由 `scripts/build.mjs` 对全部输入源做 sha256 前 12 位（如 `0.1.0+39821306f18c`），可确认页面实际加载版本。
+  - build 指纹由 `scripts/build.mjs` 对全部输入源做 sha256 前 12 位（如 `0.1.4+c59927edca90`），可确认页面实际加载版本。
 
 ## 6. DOM 契约（架构 §6.5.2 冻结，不得改名）
 

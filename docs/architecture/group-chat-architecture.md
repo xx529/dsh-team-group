@@ -2,9 +2,9 @@
 
 | 项 | 内容 |
 | --- | --- |
-| 文档版本 | **v1.7.5**（v1.7.4 + **DSH 0.2.2-rc.2 适配**：`agentTeam.members` 移除，成员目录改由 `subagentCatalog` 提供；`subagent/catalog` v3 `name` 作成员短名；其余数据/发送契约不变） |
+| 文档版本 | **v1.7.6**（v1.7.5 + **DSH 0.3.0-rc3 适配**：仅元数据放宽 `engines.dsh`/React 19 peer/兼容矩阵并完成隔离 profile 实机验证；无源码/数据/发送/UI 契约变化） |
 | 作者 | architect（Agent Team teammate） |
-| 任务 | task-6（v1.0）→ task-9（v1.1）→ task-17（v1.2 气泡流）→ task-23（v1.3 成员卡）→ task-30（v1.4 creator 消息 + 欢迎提示）→ task-35（v1.5 四项裁决 + DOM 契约冻结）→ task-45（v1.6 任务卡片消息）→ task-49（v1.6.1 视觉修正）→ task-77（v1.7 F22–F30 实现契约）→ task-86（v1.7.1 成员条全显修订）→ task-97（v1.7.2 线上 5 问题）→ task-102 收尾（v1.7.3 成员条换行）→ 2026-11-08（v1.7.4 DSH 0.2.2-rc.1 适配） |
+| 任务 | task-6（v1.0）→ task-9（v1.1）→ task-17（v1.2 气泡流）→ task-23（v1.3 成员卡）→ task-30（v1.4 creator 消息 + 欢迎提示）→ task-35（v1.5 四项裁决 + DOM 契约冻结）→ task-45（v1.6 任务卡片消息）→ task-49（v1.6.1 视觉修正）→ task-77（v1.7 F22–F30 实现契约）→ task-86（v1.7.1 成员条全显修订）→ task-97（v1.7.2 线上 5 问题）→ task-102 收尾（v1.7.3 成员条换行）→ 2026-11-08（v1.7.4 DSH 0.2.2-rc.1 适配）→ 2026-11-13（v1.7.5 DSH 0.2.2-rc.2 适配）→ 2026-12-19（v1.7.6 DSH 0.3.0-rc3 适配） |
 | 阶段 | 阶段 2–3 之间：**只做设计，不写生产代码**；代码实现以用户确认 Figma 原型为门禁（PRD §9） |
 | 上游输入 | `docs/research/api-feasibility.md`（624 行，简称 **API**）<br>`docs/research/event-model.md`（658 行，简称 **EVT**）<br>`docs/research/member-card-fields.md`（**341 行**，task-20 成员卡片字段取证，简称 **MCF**）<br>`docs/research/task-card-fields.md`（**399 行**，task-42 任务卡字段/操作者/动作取证，简称 **TCF**）<br>`docs/specs/group-chat-prd.md` **v0.8**（1537 行，F22–F30/SC39–SC48；**PRD v0.8.1 的 F31–F35 尚未落盘**，本版 F31–F35 契约先按用户 5 个线上问题冻结，待 pm 补 PRD 后对齐 SC49–SC53，简称 **PRD**）<br>`docs/ux/group-chat-ux.md` **v4.1**（468 行，简称 **UX**；v4.2 将补 F31–F35）<br>`docs/ux/prototype.md`（347 行）+ `docs/ux/prototype/01-tabs.png … 14-agent-trajectory.png`（Figma 实际帧：**P12 v5 `51:2099`**、P2 `49:1765`、P3 `51:2325`、P4 `50:1934`、P13 `50:1972`；v4.2 导出待 ux 更新）<br>`tests/design/test-plan.md` §13（tester DOM 契约建议）+ `tests/design/prototype-review.md`<br>Figma 文档 `team-group` · Page `0:1`（**当前帧**：P1 `16:151` / P2 `49:1765` / P3 `51:2325` / P4 `50:1934` / P5 `17:436` / P6 `17:528` / P7 `10:1411` / P8 `17:703` / P9 `17:790` / P10 `21:954` / P11 `25:1221` / **P12 `51:2099`（v5）** / P13 `50:1972` / F0 `25:1170`，令牌板 `10:78`，组件库 `10:197`；旧帧已删除） |
 | 下游消费者 | frontend / backend（实现拆分 §9）、tester（验收 §8.6）、Lead（决策记录见顶部） |
@@ -12,6 +12,19 @@
 | 写作用域 | 仅写 `docs/architecture/**`；未安装插件、未改配置、未写生产代码、未对 Figma 做写操作 |
 
 ---
+
+## 决策记录 v1.7.6（DSH 0.3.0-rc3 适配：元数据放宽 + 隔离实机验证）
+
+- 触发：DSH 升级目标定为 **0.3.0-rc3**（2026-12-19）。对 rc3 app-boot 的 `evaluatePluginCompatibility` 与关键客户端契约静态复核，本插件无需改业务代码，仅需放宽版本/兼容元数据。
+- 变更：
+  1. `engines.dsh`：`>=0.2.0-rc.2 || >=0.2.1-rc.2` → `>=0.2.0-rc.2 <0.4.0`（保留原有效下界，显式覆盖 0.3 线；原第二段 `>=0.2.1-rc.2` 为第一段真子集）。
+  2. `dsh.compatibility.dshReleases` 增 `0.3.0-rc.3: compatible`。
+  3. `peerDependencies.react`：`^18.3.1` → `^18.3.1 || ^19.3.1`（0.3.0-rc3 客户端运行 React 19.3；插件仅用两版通用 hooks，无 ReactDOM/已移除 API）。
+  4. `version`：`0.1.0` → `0.1.4`；`lib/client.js` 仅重建版本指纹为 `0.1.4+c59927edca90`（sha256 `f12e23b06d5d73151641279c183c5996fe5ea7f0277e7926734b295e01f3b66c`）。
+- 兼容性结论：`conversation.view` list slot、`sessions.retain`/`SessionEventWindow`/`prompt()`、`subagentCatalog`、locale、`window.__ModuleLoader__`、主题 token 均兼容；未使用 rc3 移除的工具/会话/设置 API。rc3 为 list slot 新增 `[data-slot-item]` 行根，既有 `gcFitHostLayout()` JS 兜底已覆盖（实机验证）。
+- 隔离验证：**DSH 0.3.0-rc3 隔离 profile 实机验证通过（2026-12-19，task_mxugp2okc95c96）**——「群聊」页签渲染；1440×900 下 `.gc-root` 1153×780 满高、`.gc-composer` y=774 h=110（底边 884 < 900）、`[data-slot-item]` 包裹层由 `gcFitHostLayout` 补齐；宿主 composer 隐藏/恢复正确；无 console error。
+- 未覆盖：未安装到当前 desktop profile（按计划保持旧版）；未做大列表滚动/暗色主题/多窗口压力测试；未做 rc3 真机端到端发送（无模型 Key，单测覆盖）。
+- 证据：`docs/research/dsh-0.3.0-rc3-compat.md`、`tests/runs/2026-12-19-dsh-030rc3-compat.md`。
 
 ## 决策记录 v1.7.5（DSH 0.2.2-rc.2 适配：成员目录迁移到 subagentCatalog）
 
@@ -454,10 +467,10 @@ plugins/dsh-group-chat/
 
 ```jsonc
 {
-  "name": "dsh-group-chat",
-  "version": "0.1.0",
+  "name": "@local/dsh-group-chat",
+  "version": "0.1.4",
   "type": "module",
-  "engines": { "node": "^22.19.0 || >=24.0.0", "dsh": ">=0.2.0-rc.2 || >=0.2.1-rc.2" },
+  "engines": { "node": "^22.19.0 || >=24.0.0", "dsh": ">=0.2.0-rc.2 <0.4.0" },
   "main": "lib/index.js",              // v1 空壳 Host 半（无业务逻辑，仅满足 bundle 入口约定）；v2 在此注册读路由
   "exports": { ".": "./lib/index.js", "./client": "./lib/client.js",
                "./package.json": "./package.json", "./locale/*.json": "./locale/*.json" },
@@ -471,9 +484,9 @@ plugins/dsh-group-chat/
         "@deepseek-ai/dsh-client-ui-conversation"
       ]
     },
-    "compatibility": { "dshReleases": { "0.2.0-rc.2": "compatible", "0.2.1-rc.2": "compatible", "0.2.2-rc.1": "compatible" } }
+    "compatibility": { "dshReleases": { "0.2.0-rc.2": "compatible", "0.2.1-rc.2": "compatible", "0.2.2-rc.1": "compatible", "0.2.2-rc.2": "compatible", "0.3.0-rc.3": "compatible" } }
   },
-  "peerDependencies": { "@deepseek-ai/cordis": "^4.0.4" }
+  "peerDependencies": { "@deepseek-ai/cordis": "^4.0.4", "react": "^18.3.1 || ^19.3.1" }
 }
 ```
 
@@ -2473,6 +2486,7 @@ PY
 | **v1.7.3** | 2026-10-29 | **成员条换行优先修订（用户要求/Lead 裁决）**：§6.15.1 由 v1.7.2「单行横向滚动」改为**换行优先（flex-wrap 多行、头部自适应 68+26+4/行，禁用 mask/渐隐与单行裁切）**；仅极端超宽（>32/768 极窄）才横向滚动；§6.2/§6.7.2/§6.5.2/§8.4/E49/SC51/F3/RK18 同步；新增决策记录 v1.7.3 | §6 / §8 |
 | **v1.7.4** | 2026-11-08 | **DSH 0.2.2-rc.1 适配**：① §4.3.3 ② fork cutoff 只认 `session/end-seed`（`data.inherited === true`），普通 resume 续写标记（`data:{}`）不再隐藏历史（normalize + turns 双路径）；② `ClientSessionSource.subscribe()` 注册后补一次 append 通知，覆盖 0.2.2「activate 后完整窗口以第二个 replace 帧晚到」的时序；③ `dsh.compatibility.dshReleases` 补 `0.2.2-rc.1`；④ 真机隔离 profile 复验（历史/成员条/任务卡/轨迹）；新增决策记录 v1.7.4 | §4.3.3 / §3.5 / §11 |
 | **v1.7.5** | 2026-11-13 | **DSH 0.2.2-rc.2 适配**：`agentTeam` 投影移除 `members`（teammate 改为 continuable subagent），成员目录改由 `subagentCatalog` 提供；`subagent/catalog` v3 新增 `name` 作成员短名、`label` 作角色描述；client 侧同时订阅两种来源并保留 rc1 兼容；新增决策记录 v1.7.5 | §4.8 / §6.15 / §11 |
+| **v1.7.6** | 2026-12-19 | **DSH 0.3.0-rc3 适配**：仅元数据——`engines.dsh` → `>=0.2.0-rc.2 <0.4.0`、`peerDependencies.react` 放宽到 `^18.3.1 || ^19.3.1`、`dsh.compatibility.dshReleases` 增 `0.3.0-rc.3`、版本 `0.1.4`；无源码/契约变化；DSH 0.3.0-rc3 隔离 profile 实机验证 PASS（群聊页签、`[data-slot-item]` 满高布局、composer 在视口内）；新增决策记录 v1.7.6 | §1 依赖清单 / 决策记录 v1.7.6 |
 
 
 
