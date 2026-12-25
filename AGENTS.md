@@ -6,7 +6,7 @@
 
 DSH Web GUI 对话页的并列视图 **「群聊」** 插件：把 **Lead 主会话 + 全部 teammate 会话 + 全部 subagent 子会话** 聚合成一条群聊式时间线，支持 `@` 一个/多个成员的**多目标同发**（一条气泡 + 「已同时发送给 …」说明行），以及成员入群消息（M8）与任务卡消息（M9）。
 
-- 包名：`@local/dsh-group-chat`，版本 `0.1.4`
+- 包名：`@local/dsh-group-chat`，版本 `0.1.5`
 - 视图：`conversation.view`，`id=group-chat`，`order=5`（紧邻「对话」）
 - 上游文档：PRD `docs/specs/group-chat-prd.md` v0.8.1（F1–F35 / SC1–SC53）；架构 `docs/architecture/group-chat-architecture.md` v1.7.6；UX `docs/ux/group-chat-ux.md` v4.2；原型 `docs/ux/prototype.md`（Figma `team-group` P1–P13，v4.2 PNG 已重导）
 
@@ -129,6 +129,12 @@ plugin_manager remove_bundle target=@local/dsh-group-chat
     - **不改代码**：本轮仅元数据与版本号适配，未改 `src/**` 行为；`lib/client.js` 仅重建版本指纹（`0.1.4+c59927edca90`）。
     - 证据：`docs/research/dsh-0.3.0-rc3-compat.md`、`tests/runs/2026-12-19-dsh-030rc3-compat.md`、统一隔离验证报告（2026-12-19，task_mxugp2okc95c96，8/8 PASS）。
 
+15. **DSH 0.3.0-rc.5 兼容声明（2026-12-26，v0.1.5，违反即返工）**：
+    - **版本门禁**：`engines.dsh` 为 `>=0.2.0-rc.2 <0.4.0 || >=0.3.0-rc.5 <0.4.0`（保留 0.2 下界与 `<0.4.0` 上界；原范围在 `includePrerelease: true` 下已覆盖 rc.5，显式补段让默认 semver 也认可 rc.5）。
+    - **兼容声明**：`dsh.compatibility.dshReleases` 增 `0.3.0-rc.5: compatible`；`peerDependencies.react` 保持 `^18.3.1 || ^19.3.1`。
+    - **不改代码**：仅元数据与版本号适配，未改 `src/**` 行为；`lib/client.js` 仅重建版本指纹（`0.1.5+c59927edca90`）。
+    - 证据：`docs/research/dsh-0.3.0-rc5-compat.md`、`tests/runs/2026-12-26-dsh-030rc5-compat.md`。
+
 ## 5. 开发/变更流程
 
 1. **先文档后代码**：需求 → `docs/specs/group-chat-prd.md`（F/SC 编号只增不改）；架构/UX 变更 → `docs/architecture`、`docs/ux`；调研结论进 `docs/research`。
@@ -163,13 +169,13 @@ plugin_manager remove_bundle target=@local/dsh-group-chat
 
 | 项 | 当前值 |
 | --- | --- |
-| 插件版本 | `0.1.4` |
-| 最近验证 bundle | `sha256=f12e23b06d5d73151641279c183c5996fe5ea7f0277e7926734b295e01f3b66c`（612,017 B，v1.7.6 DSH 0.3.0-rc3 适配包；已在 DSH 0.3.0-rc3 隔离 profile 实机验证通过（2026-12-19）；改动源码后会变，以 `node scripts/verify.mjs` 输出为准） |
-| build 指纹 | `0.1.4+c59927edca90`（v1.7.6 DSH 0.3.0-rc3 适配包；失败 caption 与 `data-build` 会显示实际加载版本；重跑构建后以 `lib/client.js` 内 `data-build` 为准） |
+| 插件版本 | `0.1.5` |
+| 最近验证 bundle | `sha256=243174aefe8b29f0fb66b6a83d8a69ffa84bd8afaa42bb54342f686f1599c4fd`（612,017 B，DSH 0.3.0-rc.5 兼容声明包；改动源码后会变，以 `node scripts/verify.mjs` 输出为准） |
+| build 指纹 | `0.1.5+c59927edca90`（失败 caption 与 `data-build` 会显示实际加载版本；重跑构建后以 `lib/client.js` 内 `data-build` 为准） |
 | PRD | **v0.8.1**（F1–F35 / SC1–SC53；18 条反馈 + 5 条线上问题映射见 §1.6） |
 | 架构 | **v1.7.6**（含 DOM 契约、决策记录 v1.1–v1.7.6、成员条换行优先/全显修订、DSH 0.2.2 end-seed/窗口延迟适配、DSH 0.2.2-rc.2 成员目录 subagentCatalog 适配、DSH 0.3.0-rc3 元数据适配与隔离验证） |
 | UX | **v4.2**；原型 Figma `team-group` **P1–P13**（v4.2 PNG 已重导；含 13-task-cards / 14-agent-trajectory） |
-| 已安装验证 | 桌面 profile 仍为旧验证包 be41db8b…（按计划未安装 0.1.4）；**0.1.4（f12e23b0…）已在 DSH 0.3.0-rc3 隔离 profile 实机验证 PASS（2026-12-19：群聊页签、React 19 + `[data-slot-item]` 包裹层满高、composer 在视口内、无错误）**；此前桌面验证：verify 34/34、**336 tests**、181 验收用例，视觉修复 + 冷启动修复 PASS，**DSH 0.2.2-rc.2 适配 PASS（真机隔离 profile，历史/成员条/任务卡/输入器）**；rc1 的 end-seed/窗口延迟修复继续有效；**v0.1.1：sent 气泡说明/复制行移除、头像可点开自研轨迹** |
+| 已安装验证 | desktop profile 已装 `0.1.5`（sha256 `243174ae…`）；DSH 0.3.0-rc.5 实读 `include:group-chat` active、client `conversation.view` 的 `group-chat` occupant active；**0.1.4 曾在 DSH 0.3.0-rc3 隔离 profile 实机验证 PASS（2026-12-19：群聊页签、React 19 + `[data-slot-item]` 包裹层满高、composer 在视口内、无错误）**；此前桌面验证：verify 34/34、**336 tests**、181 验收用例，视觉修复 + 冷启动修复 PASS，**DSH 0.2.2-rc.2 适配 PASS（真机隔离 profile，历史/成员条/任务卡/输入器）**；rc1 的 end-seed/窗口延迟修复继续有效；**v0.1.1：sent 气泡说明/复制行移除、头像可点开自研轨迹** |
 
 ## 8. 安全与边界
 
