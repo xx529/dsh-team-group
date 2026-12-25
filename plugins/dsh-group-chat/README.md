@@ -60,10 +60,28 @@ node scripts/build.mjs --check   # 校验 lib/client.js 与源文件一致（CI 
    `<style data-plugin-css="group-chat">`（`ctx.effect` 卸载时回收）。
 5. 产物用 `new vm.Script()` 做语法校验后才写盘。
 
-## 3. 安装（由 Lead 执行，本任务不安装）
+## 3. 安装
+
+面向用户的安装（DSH Web / Desktop profile；当前版本 0.1.5）：
+
+```sh
+dsh plugin --profile web add github:xx529/dsh-team-group#path:/plugins/dsh-group-chat
+```
+
+也可固定到 v0.1.5：
+
+```sh
+dsh plugin --profile web add "github:xx529/dsh-team-group#v0.1.5&path:plugins/dsh-group-chat"
+```
+
+- 兼容：`engines.dsh` = `>=0.2.0-rc.2 <0.4.0 || >=0.3.0-rc.5 <0.4.0`，`engines.node` = `^22.19.0 || >=24.0.0`；`dsh.compatibility.dshReleases` 已标记 0.2.0-rc.2、0.2.1-rc.2、0.2.2-rc.1、0.2.2-rc.2、0.3.0-rc.3、0.3.0-rc.5 为 compatible。
+- v0.1.5 只有 tag，没有 GitHub Release 资产，因此从仓库子目录安装。
+- 截图由本目录 `screenshots.json` 声明：`docs/install/evidence/09b-group-chat-feed-after-fix.webp`、`04-enter-team.webp`、`11-after-fix2-f01-composer.webp`、`12-after-fix2-f02-identity.webp`（实机安装验证截图）。
+
+### 开发 / 本机联调
 
 ```bash
-# 本地目录安装（Lead 用 danger-full-access 执行）
+# 本地目录安装
 plugin_manager install_bundle target=/Users/lzx/Documents/GitHub/dsh-team-group/plugins/dsh-group-chat
 # 回滚
 plugin_manager set_plugin target=@local/dsh-group-chat enabled=false
